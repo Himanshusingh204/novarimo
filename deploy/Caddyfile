@@ -1,0 +1,5 @@
+# Gets and renews the TLS certificate for DOMAIN by itself, and compresses responses.
+{$DOMAIN} {
+	encode zstd gzip
+	reverse_proxy store:3000
+}

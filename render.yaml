@@ -1,0 +1,26 @@
+# Render Blueprint. The disk keeps the database and photos, and needs a paid instance.
+services:
+  - type: web
+    name: aura-store
+    runtime: docker
+    plan: starter
+    healthCheckPath: /api/health
+    disk:
+      name: store-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: TRUST_PROXY
+        value: "1"
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: SMTP_URL
+        sync: false
+      - key: MAIL_FROM
+        sync: false
