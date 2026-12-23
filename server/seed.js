@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { hashPassword } from './auth.js';
-import { categories, products } from './catalogue.js';
+import { categories, posts, products } from './catalogue.js';
 import { all, db, get, run, tx } from './db.js';
 
 // First run only: never touches a database that already has products or an admin.
@@ -26,6 +26,11 @@ export async function seedCatalogue() {
       run("INSERT INTO coupons (code, type, value, min_cents) VALUES ('WELCOME10', 'percent', 10, 10000)");
     });
     console.log(`Seeded ${products.length} products.`);
+  }
+  if (!get('SELECT 1 FROM posts')) {
+    for (const [slug, title, image, excerpt, body] of posts) {
+      run('INSERT INTO posts (slug, title, image, excerpt, body) VALUES (?, ?, ?, ?, ?)', slug, title, image, excerpt, body);
+    }
   }
   if (!get("SELECT 1 FROM users WHERE role = 'admin'")) {
     const email = (process.env.ADMIN_EMAIL || 'admin@aura.test').toLowerCase();

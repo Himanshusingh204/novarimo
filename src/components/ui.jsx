@@ -1,5 +1,5 @@
-import { useEffect, useId, useRef } from 'react';
-import { ChevronLeft, ChevronRight, Minus, Plus, Star, X } from 'lucide-react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight, Eye, EyeOff, Minus, Plus, Star, X } from 'lucide-react';
 
 export function Loading() {
   return (
@@ -34,6 +34,21 @@ export function Field({ label, hint, as: Tag = 'input', className = '', children
     <div className={`field ${className}`}>
       <label htmlFor={id}>{label}</label>
       <Tag id={id} aria-describedby={hint ? `${id}-hint` : undefined} {...props}>{children}</Tag>
+      {hint && <small id={`${id}-hint`}>{hint}</small>}
+    </div>
+  );
+}
+
+export function PasswordField({ label, hint, ...props }) {
+  const id = useId();
+  const [shown, setShown] = useState(false);
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      <div className="password">
+        <input id={id} type={shown ? 'text' : 'password'} spellCheck="false" autoCapitalize="none" aria-describedby={hint ? `${id}-hint` : undefined} {...props} />
+        <button type="button" className="icon-btn" aria-pressed={shown} aria-label="Show password" onClick={() => setShown(!shown)}>{shown ? <EyeOff size={18} /> : <Eye size={18} />}</button>
+      </div>
       {hint && <small id={`${id}-hint`}>{hint}</small>}
     </div>
   );

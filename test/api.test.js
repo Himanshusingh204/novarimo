@@ -219,3 +219,21 @@ test('cross-site writes are blocked and malformed JSON is a 400', async () => {
   assert.equal((await c('POST', '/api/newsletter', '{bad')).status, 400);
   assert.equal((await c('POST', '/api/newsletter', { email: 'a@b.co' }, { origin: base })).status, 200);
 });
+
+test('journal hides drafts, inventory edits stock, people pages are for admins', async () => {
+  const guest = client();
+  const staff = await newUser('staff');
+  const draft = { title: 'Draft story', excerpt: 'Short', body: 'Text', image: '', published: false };
+  const { id } = (await staff('POST', '/api/admin/posts', draft)).body;
+  assert.equal((await guest('GET', '/api/journal/draft-story')).status, 404);
+  assert.equal((await staff('PUT', `/api/admin/posts/${id}`, { ...draft, published: true })).status, 200);
+  assert.equal((await guest('GET', '/api/journal/draft-story')).body.body, 'Text');
+  assert.equal((await guest('GET', '/api/admin/inventory')).status, 401);
+  const wallet = variant('AU-026-1').id;
+  assert.equal((await staff('PATCH', `/api/admin/inventory/${wallet}`, { stock: -1 })).status, 400);
+  assert.equal((await staff('PATCH', `/api/admin/inventory/${wallet}`, { stock: 7 })).status, 200);
+  assert.equal(variant('AU-026-1').stock, 7);
+  assert.equal((await staff('GET', '/api/admin/users/1')).status, 403);
+  const person = (await (await owner())('GET', '/api/admin/users/1')).body;
+  assert.ok(person.email && !('password' in person));
+});

@@ -32,3 +32,7 @@
   .navbar-actions { margin-right: -8px; }
   .navbar-actions .icon-btn { width: 40px; }
 }
+
+.navbar-links .nav-link { position: relative; padding-block: 6px; }
+.navbar-links .nav-link::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--gold); transform: scaleX(0); transform-origin: left; transition: transform 0.3s var(--ease); }
+.navbar-links .nav-link:hover::after, .navbar-links .nav-link.active::after { transform: scaleX(1); }

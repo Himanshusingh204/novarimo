@@ -171,3 +171,44 @@ td.wrap { white-space: normal; min-width: 260px; max-width: 520px; }
   .site-header, .site-footer, .admin-side, .no-print, .toast-region { display: none !important; }
   .page { padding: 0; }
 }
+
+.password { position: relative; }
+.password input { padding-right: 52px; }
+.password .icon-btn { position: absolute; right: 2px; top: 50%; translate: 0 -50%; color: var(--text-2); }
+
+/* Micro-interactions: each one confirms an action or shows what is clickable. */
+.zoom { overflow: hidden; border-radius: var(--radius); background: var(--surface); }
+.zoom img { width: 100%; height: 100%; object-fit: cover; }
+@media (prefers-reduced-motion: no-preference) {
+  .zoom img, .card-media img { transition: transform 0.9s var(--ease), opacity 0.45s; }
+  a:hover > .zoom img, .card:hover .card-media img { transform: scale(1.04); }
+  a:hover h2 > svg, .bento-cell:hover svg { transform: translateX(6px); }
+  a h2 > svg, .bento-cell svg { transition: transform 0.35s var(--ease); }
+  .btn svg { transition: transform 0.25s var(--ease); }
+  .btn:hover svg { transform: translateY(-2px); }
+  .icon-btn:active:not(:disabled), .size-btn:active, .stepper button:active { scale: 0.92; }
+  .icon-btn, .size-btn, .stepper button { transition: scale 0.15s, background 0.2s, color 0.2s, border-color 0.2s; }
+  .pop { animation: pop 0.45s var(--ease); }
+  .cart-badge { animation: pop 0.45s var(--ease); }
+  .page-enter { animation: fade-in 0.35s ease-out; }
+  .form-error { animation: nudge 0.35s ease-out; }
+  .grid > .card { animation: rise 0.55s var(--ease) backwards; }
+  .grid > .card:nth-child(4n + 2) { animation-delay: 0.05s; }
+  .grid > .card:nth-child(4n + 3) { animation-delay: 0.1s; }
+  .grid > .card:nth-child(4n) { animation-delay: 0.15s; }
+  .bag-lines li { animation: rise 0.4s var(--ease); }
+  .tracker .done span { animation: pop 0.5s var(--ease) backwards; }
+  .tracker .done:nth-child(2) span { animation-delay: 0.15s; }
+  .tracker .done:nth-child(3) span { animation-delay: 0.3s; }
+  .chart-band i { transform-origin: bottom; animation: grow 0.7s var(--ease) backwards; }
+  /* Smooth accordions where the browser can animate to auto height. */
+  @supports (interpolate-size: allow-keywords) {
+    details { interpolate-size: allow-keywords; }
+    details::details-content { height: 0; overflow: clip; transition: height 0.35s var(--ease), content-visibility 0.35s allow-discrete; }
+    details[open]::details-content { height: auto; }
+  }
+}
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes pop { from { transform: scale(0.5); } 60% { transform: scale(1.18); } }
+@keyframes nudge { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+@keyframes grow { from { transform: scaleY(0); } }

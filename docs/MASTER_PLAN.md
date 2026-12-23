@@ -16,10 +16,12 @@
 
 ## Done
 
-- [x] **Store:** home, shop with filters and sorting, instant search, product pages, compare, recently viewed
+- [x] **Store:** home, shop with filters and sorting, instant search, product pages, compare, recently viewed, collections, gift guide, lookbook
+- [x] **Content:** journal with an editor, size guide, care and warranty, accessibility
+- [x] **App:** installable, with an offline page
 - [x] **Buying:** bag, codes, shipping options, tax, gift notes, guest checkout, tracking, cancel, return, invoice
 - [x] **Accounts:** register, sign in, password reset, orders, addresses, wishlist, verified reviews
-- [x] **Back office:** revenue, orders, products, photos, stock, categories, reviews, messages, people, coupons, settings, exports
+- [x] **Back office:** revenue, orders, products, photos, inventory, categories, journal, reviews, messages, people, coupons, settings, exports
 - [x] **Roles:** customer, staff, admin
 - [x] **Quality:** API tests, browser check at desktop and phone widths, lint, CI
 - [x] **Delivery:** Docker, HTTPS proxy, Render blueprint, backups, documentation
@@ -33,4 +35,4 @@
 
 ## Later, if needed
 
-Loyalty points, gift cards, several languages, two-step sign-in for staff, courier labels.
+**Razorpay** for UPI and Indian cards is the most useful next step if you sell in India. After that: light theme, loyalty points, gift cards, several languages, two-step sign-in for staff, courier labels.

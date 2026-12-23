@@ -40,14 +40,16 @@ Never load the demo data on a public site. To start again, stop the app and dele
 | ![Dashboard](docs/screenshots/dashboard.jpg) | ![Order list](docs/screenshots/admin-orders.jpg) |
 | **Product editor** | **Order tracking** |
 | ![Product editor](docs/screenshots/admin-product.jpg) | ![Order page](docs/screenshots/order.jpg) |
+| **Lookbook** | **Journal** |
+| ![Lookbook](docs/screenshots/lookbook.jpg) | ![Journal](docs/screenshots/journal.jpg) |
 
 <img src="docs/screenshots/mobile.jpg" alt="Home page on a phone" width="280">
 
 ## What it does
 
-**Shoppers** can search, filter, compare, save to a wishlist, check out as a guest, use discount codes, add a gift note, track, cancel and return orders, print invoices, review what they bought and ask for back-in-stock emails.
+**Shoppers** can search, filter, compare, save to a wishlist, check out as a guest, use discount codes, add a gift note, track, cancel and return orders, print invoices, review what they bought and ask for back-in-stock emails. There is also a gift guide, lookbook, journal and size guide, and the store can be installed as an app.
 
-**Staff** can run orders, products, photos, stock, categories, reviews and messages.
+**Staff** can run orders, products, photos, stock, categories, the journal, reviews and messages.
 
 **Admins** can also refund, manage people and roles, create coupons, change shipping, tax and currency, and export CSV files.
 
@@ -79,6 +81,7 @@ DOMAIN=shop.example.com docker compose --profile https up -d --build
 | `npm run test:browser` | Checks every page and a full purchase in Chrome, and refreshes the screenshots. Build first |
 | `npm run lint` | Code checks |
 | `npm run backup` | Copies the database |
+| `npm run set-password -- you@example.com "new password"` | Gets you back in if you forget your password |
 
 ## More
 

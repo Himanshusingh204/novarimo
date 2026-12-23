@@ -86,9 +86,10 @@ export function createApp({ dev = false } = {}) {
   );
   app.get('/sitemap.xml', (_req, res) => {
     const paths = [
-      '/', '/shop', '/about', '/contact', '/help',
+      '/', '/shop', '/collections', '/gifts', '/lookbook', '/journal', '/about', '/contact', '/help', '/size-guide', '/care',
       ...all('SELECT slug FROM categories').map((c) => `/shop?category=${c.slug}`),
       ...all('SELECT slug FROM products WHERE active = 1').map((p) => `/product/${p.slug}`),
+      ...all('SELECT slug FROM posts WHERE published = 1').map((p) => `/journal/${p.slug}`),
     ];
     const urls = paths.map((p) => `<url><loc>${escapeHtml(PUBLIC_URL + p)}</loc></url>`).join('');
     res.type('xml').send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`);
@@ -97,14 +98,18 @@ export function createApp({ dev = false } = {}) {
   if (!dev && existsSync(DIST)) {
     const html = readFileSync(path.join(DIST, 'index.html'), 'utf8');
     app.use('/assets', express.static(path.join(DIST, 'assets'), { maxAge: '1y', immutable: true, fallthrough: false }));
+    // Browsers must always see the newest service worker.
+    app.get('/sw.js', (_req, res) => res.set('Cache-Control', 'no-cache').sendFile(path.join(DIST, 'sw.js')));
     app.use(express.static(DIST, { maxAge: '1h', index: false }));
     app.use((req, res) => {
       if (!['GET', 'HEAD'].includes(req.method)) fail(404, 'Not found');
       res.set('Cache-Control', 'no-cache');
-      const slug = /^\/product\/([a-z0-9-]+)\/?$/.exec(req.path)?.[1];
-      const p = slug && get('SELECT name, description, images FROM products WHERE slug = ? AND active = 1', slug);
+      const [, kind, slug] = /^\/(product|journal)\/([a-z0-9-]+)\/?$/.exec(req.path) ?? [];
+      const p = slug && (kind === 'product'
+        ? get("SELECT name, description, images ->> '$[0]' image FROM products WHERE slug = ? AND active = 1", slug)
+        : get('SELECT title name, excerpt description, image FROM posts WHERE slug = ? AND published = 1', slug));
       if (!p) return res.status(slug ? 404 : 200).type('html').send(html);
-      const image = JSON.parse(p.images)[0] || '/images/site/hero.jpg';
+      const image = p.image || '/images/site/hero.jpg';
       const tags = `<title>${escapeHtml(p.name)} | AURA</title>
     <meta name="description" content="${escapeHtml(p.description.slice(0, 155))}" />
     <meta property="og:title" content="${escapeHtml(p.name)}" />

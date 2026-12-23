@@ -60,7 +60,7 @@ erDiagram
   ORDERS ||--|{ ORDER_EVENTS : logs
 ```
 
-Also stored: coupons, password resets, subscribers, messages and settings. Money is whole cents. Order items copy the name, photo and price, so later product edits never rewrite an old order.
+Also stored: journal posts, coupons, password resets, subscribers, messages and settings. Money is whole cents. Order items copy the name, photo and price, so later product edits never rewrite an old order.
 
 ## Checkout
 
@@ -106,7 +106,7 @@ stateDiagram-v2
 | Can | Customer | Staff | Admin |
 |---|:-:|:-:|:-:|
 | Shop, review, return | Yes | Yes | Yes |
-| Orders, products, categories, stock | | Yes | Yes |
+| Orders, products, categories, stock, journal | | Yes | Yes |
 | Approve reviews, answer messages | | Yes | Yes |
 | Refund, or cancel a paid order | | | Yes |
 | People, coupons, settings, exports | | | Yes |

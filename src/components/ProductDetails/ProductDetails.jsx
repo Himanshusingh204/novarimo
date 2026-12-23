@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { RotateCcw, ShieldCheck, ShoppingBag, Truck } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Check, RotateCcw, ShieldCheck, ShoppingBag, Truck } from 'lucide-react';
 import { Link } from 'react-router';
 import { api, useSubmit } from '../../lib';
 import { useStore } from '../../store';
@@ -28,7 +28,13 @@ export default function ProductDetails({ product }) {
   const { addToBag, money, config } = useStore();
   const [chosen, setChosen] = useState(() => product.variants.find((v) => v.stock > 0) ?? product.variants[0]);
   const [qty, setQty] = useState(1);
+  const [added, setAdded] = useState(false);
   const available = chosen?.stock ?? 0;
+  useEffect(() => {
+    if (!added) return;
+    const t = setTimeout(() => setAdded(false), 1800);
+    return () => clearTimeout(t);
+  }, [added]);
   return (
     <div className="product-details">
       <div>
@@ -42,6 +48,7 @@ export default function ProductDetails({ product }) {
       {product.variants.length > 1 && (
         <fieldset className="option-group">
           <legend>Select size</legend>
+          <Link className="link size-link" to="/size-guide">Size guide</Link>
           <div className="size-selector">
             {product.variants.map((v) => (
               <label key={v.id} className={`size-btn ${v.stock ? '' : 'out'}`}>
@@ -57,7 +64,7 @@ export default function ProductDetails({ product }) {
         <>
           <div className="product-actions">
             <Stepper value={qty} max={Math.min(10, available)} onChange={(n) => setQty(Math.max(1, n))} label="Quantity" />
-            <button className="btn grow" onClick={() => addToBag(chosen.id, qty)}><ShoppingBag size={18} /> Add to bag</button>
+            <button className="btn grow" onClick={() => { addToBag(chosen.id, qty); setAdded(true); }}>{added ? <Check className="pop" size={18} /> : <ShoppingBag size={18} />} {added ? 'Added' : 'Add to bag'}</button>
             <WishButton id={product.id} name={product.name} />
             <CompareButton id={product.id} name={product.name} />
           </div>

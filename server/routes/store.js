@@ -149,6 +149,14 @@ router.post('/track', (req, res) => {
   res.json(o);
 });
 
+const POST = 'slug, title, excerpt, image, created_at';
+router.get('/journal', (_req, res) => res.json(all(`SELECT ${POST} FROM posts WHERE published = 1 ORDER BY id DESC`)));
+router.get('/journal/:slug', (req, res) => {
+  const post = get(`SELECT ${POST}, body FROM posts WHERE slug = ? AND published = 1`, req.params.slug);
+  if (!post) fail(404, 'This story could not be found');
+  res.json({ ...post, more: all(`SELECT ${POST} FROM posts WHERE published = 1 AND slug != ? ORDER BY id DESC LIMIT 2`, post.slug) });
+});
+
 router.post('/newsletter', (req, res) => {
   run('INSERT OR IGNORE INTO subscribers (email) VALUES (?)', v.email(req.body.email));
   res.json({ ok: true });

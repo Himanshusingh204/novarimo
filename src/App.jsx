@@ -9,6 +9,8 @@ import { Forgot, Login, Register, Reset } from './pages/Auth';
 import Checkout from './pages/Checkout';
 import Compare from './pages/Compare';
 import Home from './pages/Home';
+import { Collections, Gifts, Journal, Lookbook, Story } from './pages/Discover';
+import { Accessibility, Care, SizeGuide } from './pages/Guides';
 import { About, Contact, Help, NotFound, Privacy, Terms } from './pages/Info';
 import Order, { Track } from './pages/Order';
 import Product from './pages/Product';
@@ -27,12 +29,14 @@ function Root() {
 }
 
 function Storefront() {
+  const { pathname } = useLocation();
   return (
     <>
       <a className="skip-link" href="#main">Skip to content</a>
       <Navbar />
       <main id="main" tabIndex={-1}>
-        <Outlet />
+        {/* Keyed by section, so account tabs do not replay the entrance. */}
+        <div className="page-enter" key={pathname.split('/')[1]}><Outlet /></div>
       </main>
       <Footer />
       <BagDrawer />
@@ -87,6 +91,14 @@ const router = createBrowserRouter([
           { path: '/about', Component: About },
           { path: '/contact', Component: Contact },
           { path: '/help', Component: Help },
+          { path: '/collections', Component: Collections },
+          { path: '/gifts', Component: Gifts },
+          { path: '/lookbook', Component: Lookbook },
+          { path: '/journal', Component: Journal },
+          { path: '/journal/:slug', Component: Story },
+          { path: '/size-guide', Component: SizeGuide },
+          { path: '/care', Component: Care },
+          { path: '/accessibility', Component: Accessibility },
           { path: '/privacy', Component: Privacy },
           { path: '/terms', Component: Terms },
           {
@@ -119,6 +131,9 @@ const router = createBrowserRouter([
               { path: 'orders/:number', lazy: adminPage('OrderDetail') },
               { path: 'products', lazy: adminPage('Products') },
               { path: 'products/:id', lazy: adminPage('ProductEditor') },
+              { path: 'inventory', lazy: adminPage('Inventory') },
+              { path: 'journal', lazy: adminPage('Posts') },
+              { path: 'journal/:id', lazy: adminPage('PostEditor') },
               { path: 'categories', lazy: adminPage('Categories') },
               { path: 'reviews', lazy: adminPage('Reviews') },
               { path: 'messages', lazy: adminPage('Messages') },
@@ -126,6 +141,7 @@ const router = createBrowserRouter([
                 element: <RequireUser roles={['admin']} />,
                 children: [
                   { path: 'customers', lazy: adminPage('Customers') },
+                  { path: 'customers/:id', lazy: adminPage('Person') },
                   { path: 'coupons', lazy: adminPage('Coupons') },
                   { path: 'settings', lazy: adminPage('Settings') },
                 ],

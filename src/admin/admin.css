@@ -90,3 +90,4 @@
 @media print {
   .admin { display: block; }
 }
+.admin-main input.stock-input { width: 96px; min-height: 40px; padding-block: 6px; }

@@ -28,6 +28,7 @@ async function session(email) {
   const context = await browser.createBrowserContext();
   const open = async (url, width = 1440, height = 900) => {
     const page = await context.newPage();
+    page.setDefaultTimeout(12_000);
     await page.setViewport({ width, height });
     page.on('pageerror', (e) => problems.push(`${page.url()}: ${e.message}`));
     page.on('console', (m) => m.type() === 'error' && problems.push(`${page.url()}: ${m.text()}`));
@@ -35,15 +36,47 @@ async function session(email) {
     return page;
   };
   if (email) {
-    const page = await open('/');
-    const status = await page.evaluate(
-      (body) => fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body }).then((r) => r.status),
-      JSON.stringify({ email, password: 'demo1234' }),
-    );
-    assert.equal(status, 200, `sign in as ${email}`);
+    const page = await open('/login');
+    await page.locator('.auth [name=email]').fill(email);
+    await page.locator('.auth [name=password]').fill('demo1234');
+    await click(page, '.auth .btn');
+    await page.waitForFunction(() => location.pathname !== '/login');
     await page.close();
   }
   return open;
+}
+
+// Uses the menus the way a person would, from first page to signing out.
+async function clickThrough() {
+  const page = await (await session())('/');
+  const at = (path) => page.waitForFunction((p) => location.pathname === p && document.querySelector('h1'), {}, path);
+  await click(page, '[aria-label="Search"]');
+  await page.locator('.search-form input').fill('ring');
+  await page.waitForSelector('.search-results a');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.querySelector('dialog[open]'));
+  await click(page, '.navbar-links a[href="/journal"]');
+  await at('/journal');
+  await click(page, '.story');
+  await page.waitForSelector('.story-body');
+  await click(page, '[aria-label="Sign in"]');
+  await page.locator('.auth [name=email]').fill('demo-admin@aura.test');
+  await page.locator('.auth [name=password]').fill('wrong-password');
+  await click(page, '[aria-label="Show password"]');
+  await click(page, '.auth .btn');
+  await page.waitForSelector('.auth .form-error');
+  problems.splice(problems.findIndex((p) => p.includes('401')), 1); // Chrome logs the refusal we just asked for.
+  await page.locator('.auth [name=password]').fill('demo1234');
+  await click(page, '.auth .btn');
+  await at('/admin');
+  const links = await page.$$eval('.admin-side nav a', (list) => list.map((a) => a.getAttribute('href')));
+  assert.equal(links.length, 11);
+  for (const href of links) {
+    await click(page, `.admin-side nav a[href="${href}"]`);
+    await at(href);
+  }
+  await click(page, '.admin-me button');
+  await page.waitForSelector('.hero');
 }
 
 async function visit(open, urls) {
@@ -126,7 +159,7 @@ try {
   }
   const [guest, customer, admin] = await Promise.all([session(), session('customer@aura.test'), session('demo-admin@aura.test')]);
   // Screenshots come first so the purchase below does not change what they show.
-  const shots = [[guest, '/', 'home'], [guest, '/shop?category=watches', 'shop'], [admin, '/admin', 'dashboard'], [admin, '/admin/orders', 'admin-orders'], [admin, '/admin/products/1', 'admin-product']];
+  const shots = [[guest, '/', 'home'], [guest, '/shop?category=watches', 'shop'], [admin, '/admin', 'dashboard'], [admin, '/admin/orders', 'admin-orders'], [admin, '/admin/products/1', 'admin-product'], [guest, '/lookbook', 'lookbook'], [guest, '/journal', 'journal']];
   for (const [open, url, name] of shots) {
     const page = await open(url);
     await shot(page, name);
@@ -137,11 +170,13 @@ try {
   await phone.close();
   await Promise.all([
     purchase(),
+    clickThrough(),
     visit(guest, ['/', '/shop', '/shop?category=jewellery&sort=price_desc', '/shop?q=zzzz', '/product/halo-ring', '/bag', '/checkout']),
     visit(guest, ['/login', '/register', '/forgot', '/reset?token=x', '/track', '/compare', '/about', '/contact', '/help', '/privacy', '/terms', '/nope']),
+    visit(guest, ['/collections', '/gifts', '/lookbook', '/journal', '/journal/automatic-or-quartz', '/size-guide', '/care', '/accessibility']),
     visit(customer, ['/account', '/account/addresses', '/account/profile', '/wishlist']),
     visit(admin, ['/admin', '/admin/orders', '/admin/products', '/admin/products/1', '/admin/products/new', '/admin/categories']),
-    visit(admin, ['/admin/reviews', '/admin/messages', '/admin/customers', '/admin/coupons', '/admin/settings']),
+    visit(admin, ['/admin/inventory', '/admin/journal', '/admin/journal/1', '/admin/journal/new', '/admin/customers/4', '/admin/reviews', '/admin/messages', '/admin/customers', '/admin/coupons', '/admin/settings']),
   ]);
   assert.deepEqual(problems, []);
   console.log('Browser check passed.');

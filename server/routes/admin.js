@@ -150,6 +150,25 @@ router.put('/products/:id', (req, res) => {
   res.json({ id, slug });
 });
 
+router.get('/inventory', (req, res) => {
+  const q = search(req);
+  const where = ["(p.name LIKE ? ESCAPE '\\' OR v.sku LIKE ? ESCAPE '\\')"];
+  if (req.query.low === '1') where.push('v.stock <= 3');
+  res.json(
+    paged(
+      req, 'v.id, v.name variant, v.sku, v.stock, p.id product_id, p.name, p.images',
+      'variants v JOIN products p ON p.id = v.product_id', where, [q, q], 'p.name, v.id',
+    ),
+  );
+});
+router.patch('/inventory/:id', (req, res) => {
+  const id = Number(req.params.id);
+  const { changes } = run('UPDATE variants SET stock = ? WHERE id = ?', v.int(req.body.stock, 'Stock', { max: 1_000_000 }), id);
+  if (!changes) fail(404, 'That option no longer exists');
+  notifyRestock([id]);
+  res.json({ ok: true });
+});
+
 // Trust the file's own bytes, never the name or declared type. SVG is refused because it can carry scripts.
 function imageType(buf) {
   if (buf.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff]))) return 'jpg';
@@ -265,6 +284,31 @@ router.patch('/messages/:id', (req, res) => {
   res.json({ ok: true });
 });
 
+/* Journal */
+function postFields(b, id = 0) {
+  const title = v.text(b.title, 'Title', { max: 120 });
+  const slug = slugify(title);
+  if (!slug) fail(400, 'Title needs letters or numbers');
+  if (get('SELECT 1 FROM posts WHERE slug = ? AND id != ?', slug, id)) fail(409, 'Another story already has that title');
+  const image = v.text(b.image, 'Photo', { required: false, max: 500 });
+  if (image && !/^(\/(images|uploads)\/|https:\/\/)/.test(image)) fail(400, 'Images must be uploads or https links');
+  return [title, slug, v.text(b.excerpt, 'Summary', { max: 300 }), v.text(b.body, 'Story', { max: 20_000 }), image, b.published ? 1 : 0];
+}
+router.get('/posts', (req, res) => {
+  const q = search(req);
+  res.json(paged(req, 'id, slug, title, image, published, created_at', 'posts', ["title LIKE ? ESCAPE '\\'"], [q], 'id DESC'));
+});
+router.get('/posts/:id', (req, res) => res.json(get('SELECT * FROM posts WHERE id = ?', Number(req.params.id)) ?? fail(404, 'Story not found')));
+router.post('/posts', (req, res) => {
+  const { lastInsertRowid: id } = run('INSERT INTO posts (title, slug, excerpt, body, image, published) VALUES (?, ?, ?, ?, ?, ?)', ...postFields(req.body));
+  res.status(201).json({ id });
+});
+router.put('/posts/:id', (req, res) => {
+  const id = Number(req.params.id);
+  run('UPDATE posts SET title = ?, slug = ?, excerpt = ?, body = ?, image = ?, published = ? WHERE id = ?', ...postFields(req.body, id), id);
+  res.json({ id });
+});
+
 /* Admin only */
 router.get('/users', admin, (req, res) => {
   const q = search(req);
@@ -276,6 +320,16 @@ router.get('/users', admin, (req, res) => {
       'users u', ["(u.name LIKE ? ESCAPE '\\' OR u.email LIKE ? ESCAPE '\\')"], [q, q], 'u.id DESC',
     ),
   );
+});
+router.get('/users/:id', admin, (req, res) => {
+  const id = Number(req.params.id);
+  const user = get('SELECT id, name, email, role, active, created_at FROM users WHERE id = ?', id) ?? fail(404, 'Person not found');
+  res.json({
+    ...user,
+    orders: all('SELECT number, status, total_cents, currency, created_at FROM orders WHERE user_id = ? ORDER BY id DESC', id),
+    addresses: all('SELECT id, address FROM addresses WHERE user_id = ?', id).map((a) => ({ id: a.id, ...JSON.parse(a.address) })),
+    reviews: all('SELECT r.id, r.rating, r.title, r.status, p.name product FROM reviews r JOIN products p ON p.id = r.product_id WHERE r.user_id = ?', id),
+  });
 });
 router.patch('/users/:id', admin, (req, res) => {
   const id = Number(req.params.id);

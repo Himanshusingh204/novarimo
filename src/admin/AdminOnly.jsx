@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Download } from 'lucide-react';
+import { Link } from 'react-router';
 import { ErrorNote, Field, FormError, Loading } from '../components/ui';
 import { api, formatDate, useApi, useSubmit, useTitle } from '../lib';
 import { useStore } from '../store';
@@ -19,7 +20,7 @@ export function Customers() {
           const save = (patch, message) => act(`/admin/users/${u.id}`, { method: 'PATCH', body: { role: u.role, active: Boolean(u.active), ...patch } }, message, reload);
           return (
             <tr key={u.id} className={u.active ? '' : 'dim'}>
-              <td>{u.name}<small className="muted">{u.email}</small></td>
+              <td><Link to={`/admin/customers/${u.id}`}>{u.name}</Link><small className="muted">{u.email}</small></td>
               <td>{formatDate(u.created_at)}</td>
               <td>{u.orders}</td>
               <td>{money(u.spent)}</td>

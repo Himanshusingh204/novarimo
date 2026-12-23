@@ -29,18 +29,26 @@ export default function Footer() {
         <nav aria-label="Shop">
           <h3>Shop</h3>
           {config?.categories.map((c) => <Link key={c.id} to={`/shop?category=${c.slug}`}>{c.name}</Link>)}
+          <Link to="/collections">Collections</Link>
+          <Link to="/shop?sort=newest">New in</Link>
           <Link to="/shop?sale=1">Sale</Link>
+          <Link to="/gifts">Gift guide</Link>
           <Link to="/compare">Compare</Link>
         </nav>
         <nav aria-label="Help">
           <h3>Help</h3>
           <Link to="/track">Track an order</Link>
           <Link to="/help">Shipping and returns</Link>
+          <Link to="/size-guide">Size guide</Link>
+          <Link to="/care">Care and warranty</Link>
           <Link to="/contact">Contact</Link>
         </nav>
         <nav aria-label="Company">
           <h3>AURA</h3>
           <Link to="/about">Heritage</Link>
+          <Link to="/lookbook">Lookbook</Link>
+          <Link to="/journal">Journal</Link>
+          <Link to="/accessibility">Accessibility</Link>
           <Link to="/privacy">Privacy</Link>
           <Link to="/terms">Terms</Link>
         </nav>

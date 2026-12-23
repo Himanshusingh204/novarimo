@@ -15,7 +15,7 @@ export function WishButton({ id, name }) {
       aria-label={`Save ${name} to wishlist`}
       onClick={() => (user ? toggleWish(id) : navigate(`/login?next=${encodeURIComponent(location.pathname + location.search)}`))}
     >
-      <Heart size={18} fill={saved ? 'currentColor' : 'none'} />
+      <Heart key={saved} className={saved ? 'pop' : undefined} size={18} fill={saved ? 'currentColor' : 'none'} />
     </button>
   );
 }
@@ -25,7 +25,7 @@ export function CompareButton({ id, name }) {
   const on = compare.includes(id);
   return (
     <button type="button" className={`icon-btn wish ${on ? 'on' : ''}`} aria-pressed={on} aria-label={`Compare ${name}`} onClick={() => toggleCompare(id)}>
-      <Scale size={18} />
+      <Scale key={on} className={on ? 'pop' : undefined} size={18} />
     </button>
   );
 }

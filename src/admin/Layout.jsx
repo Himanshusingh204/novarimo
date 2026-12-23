@@ -1,4 +1,4 @@
-import { Boxes, Inbox, LayoutDashboard, LogOut, Package, Settings, Star, Store, Tag, Users, FolderTree } from 'lucide-react';
+import { Boxes, Inbox, Newspaper, Warehouse, LayoutDashboard, LogOut, Package, Settings, Star, Store, Tag, Users, FolderTree } from 'lucide-react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router';
 import { useStore } from '../store';
 
@@ -14,7 +14,9 @@ export default function Layout() {
           {link('/admin', LayoutDashboard, 'Overview')}
           {link('/admin/orders', Package, 'Orders')}
           {link('/admin/products', Boxes, 'Products')}
+          {link('/admin/inventory', Warehouse, 'Inventory')}
           {link('/admin/categories', FolderTree, 'Categories')}
+          {link('/admin/journal', Newspaper, 'Journal')}
           {link('/admin/reviews', Star, 'Reviews')}
           {link('/admin/messages', Inbox, 'Messages')}
           {user.role === 'admin' && (
@@ -28,7 +30,7 @@ export default function Layout() {
         <div className="admin-me">
           <p>{user.name}<small className="muted">{user.role}</small></p>
           <Link to="/"><Store size={18} /> View store</Link>
-          <button onClick={() => signOut().then(() => navigate('/'), (e) => notify(e.message))}><LogOut size={18} /> Sign out</button>
+          <button onClick={() => { navigate('/'); signOut().catch((e) => notify(e.message)); }}><LogOut size={18} /> Sign out</button>
         </div>
       </aside>
       <main className="admin-main"><Outlet /></main>

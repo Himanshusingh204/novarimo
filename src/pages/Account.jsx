@@ -1,6 +1,6 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router';
 import AddressFields, { AddressText, pickAddress } from '../components/AddressFields';
-import { Empty, ErrorNote, Field, FormError, Loading } from '../components/ui';
+import { Empty, ErrorNote, Field, FormError, Loading, PasswordField } from '../components/ui';
 import { api, formatDate, STATUS, useApi, useSubmit, useTitle } from '../lib';
 import { useStore } from '../store';
 
@@ -16,7 +16,7 @@ export default function Account() {
         <NavLink to="/account/addresses">Addresses</NavLink>
         <NavLink to="/account/profile">Profile</NavLink>
         <Link to="/wishlist">Wishlist</Link>
-        <button onClick={() => signOut().then(() => navigate('/'), (e) => notify(e.message))}>Sign out</button>
+        <button onClick={() => { navigate('/'); signOut().catch((e) => notify(e.message)); }}>Sign out</button>
       </nav>
       <Outlet />
     </div>
@@ -100,8 +100,8 @@ export function Profile() {
       </form>
       <form className="stack" onSubmit={password.onSubmit}>
         <h2>Password</h2>
-        <Field label="Current password" name="current" type="password" autoComplete="current-password" required />
-        <Field label="New password" name="password" type="password" autoComplete="new-password" minLength={8} hint="At least 8 characters." required />
+        <PasswordField label="Current password" name="current" autoComplete="current-password" required />
+        <PasswordField label="New password" name="password" autoComplete="new-password" minLength={8} hint="At least 8 characters." required />
         <FormError>{password.error}</FormError>
         <button className="btn" disabled={password.busy}>Change password</button>
       </form>

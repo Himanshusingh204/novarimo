@@ -42,3 +42,47 @@ export const products = [
   ['woven-top-handle', 'leather', 'Woven Top Handle', 1240, 1450, 0, one, 'A smooth leather flap over a hand-woven body, in burnt orange.', { Leather: 'Woven calfskin', Lining: 'Cotton twill', Size: '25 x 21 x 13 cm' }],
   ['city-backpack', 'leather', 'City Backpack', 320, null, 0, one, 'Clean lines outside, a padded laptop sleeve inside. Leather trim where it takes the wear.', { Body: 'Waxed canvas, leather trim', Capacity: '18 L', Laptop: 'Up to 15 inch' }],
 ];
+
+// slug, title, photo, summary, body ("## " starts a heading, a blank line starts a paragraph). Oldest first.
+export const posts = [
+  ['how-to-care-for-leather', 'How to care for leather', '/images/site/leather.jpg', 'Three small habits that keep a wallet, belt or bag looking better at year ten than on day one.', `Good leather does not need much. It needs a little, often.
+
+## Keep it dry, but not too dry
+Wipe rain off with a soft cloth and let the piece dry in open air. Radiators and hairdryers pull out the oils that keep leather supple.
+
+## Feed it twice a year
+Use a small amount of neutral conditioner. Test it on a hidden spot first, because most conditioners darken leather slightly.
+
+## Let it rest
+Empty your bag between uses and store it upright, stuffed with plain paper. Plastic traps moisture, so use a cotton bag instead.`],
+  ['choosing-a-case-size', 'Choosing a watch size that suits you', '/images/site/wrist.jpg', 'The number on the box matters less than you think. Here is what to measure instead.', `Case size is measured across the dial, and it is only half the story.
+
+## Start with your wrist
+Wrap a tape measure just above the wrist bone. Under 16 cm, look at 36 to 38 mm. Between 16 and 18 cm, 38 to 41 mm sits well. Above 18 cm, you can wear 42 mm and up.
+
+## Then check lug to lug
+The distance between the tips of the lugs decides whether a watch overhangs. If the lugs reach past the edges of your wrist, go down a size.
+
+## Think about the dial
+A pale dial with a thin bezel looks larger than a dark one of the same width.`],
+  ['how-to-layer-necklaces', 'How to layer necklaces without the tangle', '/images/products/layered-chain-1.jpg', 'Length, weight and one simple rule.', `Layering looks casual. The trick is that each chain has its own space.
+
+## Leave a gap
+Keep at least 5 cm between lengths. A 40 cm chain with a 46 cm chain is an easy first pair.
+
+## Mix the weight
+Put the finest chain at the top and let the heavier one, or the one with a pendant, sit lowest.
+
+## Put them on in order
+Fasten the shortest first and take it off last. Store chains hanging, or closed and flat.`],
+  ['automatic-or-quartz', 'Automatic or quartz: which should you buy?', '/images/site/watches.jpg', 'One is a small machine. The other is simply right. Both are good answers.', `This is the first question most people ask us, and there is no wrong choice.
+
+## Quartz
+A battery and a quartz crystal keep the time. It is accurate to a few seconds a month, needs a new battery every few years and costs less. Choose it if you want to put a watch on and forget about it.
+
+## Automatic
+A weighted rotor winds the watch as you move. It gains or loses a few seconds a day, stops if you leave it in a drawer, and needs a service every five years or so. Choose it if you like the idea of wearing something mechanical.
+
+## Our advice
+If you own one watch, start with whichever you will enjoy looking at. You will wear it more.`],
+];

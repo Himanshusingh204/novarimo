@@ -23,3 +23,5 @@
 .product-benefits { display: grid; gap: 12px; padding-top: 24px; border-top: 1px solid var(--line); color: var(--text-2); }
 .product-benefits li { display: flex; align-items: center; gap: 14px; }
 .product-benefits svg { color: var(--gold); flex: none; }
+.option-group { position: relative; }
+.size-link { position: absolute; right: 0; top: 0; font-size: 0.875rem; }

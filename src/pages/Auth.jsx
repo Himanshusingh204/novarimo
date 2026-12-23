@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router';
-import { Field, FormError } from '../components/ui';
+import { Field, FormError, PasswordField } from '../components/ui';
 import { api, useSubmit, useTitle } from '../lib';
 import { useStore } from '../store';
 
@@ -17,7 +17,7 @@ function Shell({ title, children }) {
   );
 }
 
-const newPassword = { label: 'Password', name: 'password', type: 'password', autoComplete: 'new-password', minLength: 8, hint: 'At least 8 characters.', required: true };
+const newPassword = { label: 'Password', name: 'password', autoComplete: 'new-password', minLength: 8, hint: 'At least 8 characters.', required: true };
 
 function useNext() {
   const [params] = useSearchParams();
@@ -35,7 +35,7 @@ export function Login() {
     <Shell title="Sign in">
       <form className="stack" onSubmit={onSubmit}>
         <Field label="Email" name="email" type="email" autoComplete="email" required />
-        <Field label="Password" name="password" type="password" autoComplete="current-password" required />
+        <PasswordField label="Password" name="password" autoComplete="current-password" required />
         <FormError>{error}</FormError>
         <button className="btn wide" disabled={busy}>Sign in</button>
       </form>
@@ -55,7 +55,7 @@ export function Register() {
       <form className="stack" onSubmit={onSubmit}>
         <Field label="Name" name="name" autoComplete="name" maxLength={100} required />
         <Field label="Email" name="email" type="email" autoComplete="email" required />
-        <Field {...newPassword} />
+        <PasswordField {...newPassword} />
         <FormError>{error}</FormError>
         <button className="btn wide" disabled={busy}>Create account</button>
       </form>
@@ -94,7 +94,7 @@ export function Reset() {
     <Shell title="Choose a new password">
       {done ? <p role="status">Password changed. <Link className="link" to="/login">Sign in</Link></p> : (
         <form className="stack" onSubmit={onSubmit}>
-          <Field {...newPassword} />
+          <PasswordField {...newPassword} />
           <FormError>{error}</FormError>
           <button className="btn wide" disabled={busy}>Save password</button>
         </form>

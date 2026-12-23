@@ -11,6 +11,7 @@
     "test": "node --test test/*.test.js",
     "lint": "eslint .",
     "backup": "node --env-file-if-exists=.env server/backup.js",
+    "set-password": "node --env-file-if-exists=.env server/set-password.js",
     "test:browser": "node scripts/browser-check.js"
   },
   "dependencies": {

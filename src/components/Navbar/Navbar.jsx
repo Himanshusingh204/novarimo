@@ -25,7 +25,7 @@ function SearchPanel({ onClose }) {
         }}
       >
         <Search size={20} aria-hidden="true" />
-        <input autoFocus type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Watches, rings, wallets" aria-label="Search the shop" />
+        <input autoFocus type="text" enterKeyHint="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Watches, rings, wallets" aria-label="Search the shop" />
         <button className="btn small">Search</button>
       </form>
       {results && (
@@ -51,10 +51,11 @@ export default function Navbar() {
   const links = (
     <>
       <NavLink to="/shop" end className="nav-link" onClick={close}>Shop all</NavLink>
-      {config?.categories.slice(0, 5).map((c) => (
+      {config?.categories.slice(0, 4).map((c) => (
         <Link key={c.id} to={`/shop?category=${c.slug}`} className="nav-link" onClick={close}>{c.name}</Link>
       ))}
-      <NavLink to="/about" className="nav-link" onClick={close}>Heritage</NavLink>
+      <NavLink to="/gifts" className="nav-link" onClick={close}>Gifts</NavLink>
+      <NavLink to="/journal" className="nav-link" onClick={close}>Journal</NavLink>
     </>
   );
   return (
@@ -73,7 +74,7 @@ export default function Navbar() {
           <Link to="/wishlist" className="icon-btn wish-link" aria-label={`Wishlist, ${wishlist.length} saved`}><Heart size={20} /></Link>
           <button className="icon-btn" onClick={() => setBagOpen(true)} aria-label={`Bag, ${bagCount} items`}>
             <ShoppingBag size={20} />
-            {bagCount > 0 && <span className="cart-badge">{bagCount}</span>}
+            {bagCount > 0 && <span className="cart-badge" key={bagCount}>{bagCount}</span>}
           </button>
         </div>
       </nav>
@@ -81,6 +82,9 @@ export default function Navbar() {
       <Dialog open={panel === 'menu'} onClose={close} title="Menu" className="drawer left">
         <div className="menu-links">
           {links}
+          <Link to="/collections" className="nav-link" onClick={close}>Collections</Link>
+          <Link to="/lookbook" className="nav-link" onClick={close}>Lookbook</Link>
+          <Link to="/about" className="nav-link" onClick={close}>Heritage</Link>
           <Link to="/wishlist" className="nav-link" onClick={close}>Wishlist</Link>
           <Link to="/track" className="nav-link" onClick={close}>Track an order</Link>
           <Link to="/contact" className="nav-link" onClick={close}>Contact</Link>
